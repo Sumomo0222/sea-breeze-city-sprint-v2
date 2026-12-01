@@ -132,6 +132,7 @@ h2.fail{color:var(--coral)}
 .stars svg:nth-child(2){width:72px;height:72px;margin-top:-10px}
 .stars svg.on{fill:var(--sun);animation:starPop .5s var(--pop) forwards}
 @keyframes starPop{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.hint{margin:8px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink2)}
 .newbest{display:none;margin:2px auto 0;width:max-content;font-family:var(--disp);font-size:15px;padding:5px 14px;border-radius:999px;background:var(--pink);color:#fff;border:3px solid var(--ink);animation:bestIn .5s var(--pop) both .9s}
 .newbest.show{display:block}
 @keyframes bestIn{from{transform:scale(0) rotate(-16deg);opacity:0}to{transform:none;opacity:1}}
@@ -300,6 +301,7 @@ h2.fail{color:var(--coral)}
       <span class="ribbon">1000M 完赛证书</span>
       <h2>冲线！</h2>
       <div class="stars" id="stars"></div>
+      <p class="hint" id="rHint"></p>
       <div class="newbest" id="newBest">新纪录！</div>
       <dl class="stats">
         <div><dt>用时</dt><dd id="rTime">0.0<small>s</small></dd></div>
@@ -503,6 +505,7 @@ const OB = {
   neonvan: { w: 1.9, d: 4.8, h: 2.0 },
   black: { w: 1.84, d: 4.5, h: 1.42 },
 };
+const COIN_TOTAL = 200;                 // 全程金币总数（固定）
 const TOTAL_COINS = { n: 0 };
 
 /* ---------------------------- 6. 关卡生成（固定种子，每次赛道相同） ---------------------------- */
@@ -560,6 +563,12 @@ function genCourse() {
     }
     z += lerp(27, 16.5, smooth(0.05, 0.9, p)) * rr(0.92, 1.18) + adv;
   }
+  /* 金币总数固定为 COIN_TOTAL：多了先删最靠前的迎宾金币，少了在第一个障碍前补一排 */
+  let nc = ITEMS.reduce((n, o) => n + (o.kind === 'coin' ? 1 : 0), 0);
+  if (nc > COIN_TOTAL) {
+    const extra = ITEMS.filter(o => o.kind === 'coin').sort((a, b) => a.z - b.z).slice(0, nc - COIN_TOTAL);
+    for (const o of extra) { ITEMS.splice(ITEMS.indexOf(o), 1); const arr = segAt(o.z).items; arr.splice(arr.indexOf(o), 1); }
+  } else for (let k = 0; k < COIN_TOTAL - nc; k++) coin(1, 27 + k * 2.1);
   ITEMS.sort((a, b) => a.z - b.z);
   TOTAL_COINS.n = ITEMS.reduce((n, o) => n + (o.kind === 'coin' ? 1 : 0), 0);
 }
@@ -1872,10 +1881,13 @@ function collide(cz) {
     } else if (!it.passed && cz > it.z + it.d + 0.3) it.passed = true;
   }
 }
+const STAR_COIN_RATE = 0.6;
+const coinRate = () => (TOTAL_COINS.n ? G.coins / TOTAL_COINS.n : 1);
 function finish() {
   G.state = 'finish'; G.ft = 0; G.shown = false;
   G.bonus = 500 + Math.max(0, Math.round((70 - G.time) * 15)); G.score += G.bonus;
-  G.stars = G.hits === 0 ? 3 : G.hits === 1 ? 2 : 1;
+  /* 星级：完赛一星；碰撞不超过 1 次两星；全程不碰撞且金币收集率达到 STAR_COIN_RATE 才是三星 */
+  G.stars = G.hits === 0 && coinRate() >= STAR_COIN_RATE ? 3 : G.hits <= 1 ? 2 : 1;
   Music.stop(); SFX.finish(); confetti();
 }
 function earUpdate(dt) {
@@ -2010,7 +2022,7 @@ const Music = {
 /* ---------------------------- 21. 界面 ---------------------------- */
 const $ = id => document.getElementById(id);
 const el = {};
-'hud,hearts,progFill,progCat,distNow,practiceTag,coins,coinbox,time,speed,btnMute,btnPause,banner,bcard,bNum,bName,bEn,countdown,title,btnStart,best,result,stars,newBest,rTime,rCoins,rHits,rScore,rBest,btnAgain,btnShare,over,oDist,oDist2,oCoins,oTime,btnRetry,btnHome,pause,btnResume,btnRestart,btnSound,btnHome2,toast,touch,btnLeft,btnJump,btnRight'
+'hud,hearts,progFill,progCat,distNow,practiceTag,coins,coinbox,time,speed,btnMute,btnPause,banner,bcard,bNum,bName,bEn,countdown,title,btnStart,best,result,stars,rHint,newBest,rTime,rCoins,rHits,rScore,rBest,btnAgain,btnShare,over,oDist,oDist2,oCoins,oTime,btnRetry,btnHome,pause,btnResume,btnRestart,btnSound,btnHome2,toast,touch,btnLeft,btnJump,btnRight'
   .split(',').forEach(id => { el[id] = $(id); });
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21.2C7.6 18.1 2.4 13.9 2.4 9.3 2.4 6.2 4.8 4 7.5 4c1.8 0 3.4.9 4.5 2.4C13.1 4.9 14.7 4 16.5 4c2.7 0 5.1 2.2 5.1 5.3 0 4.6-5.2 8.8-9.6 11.9z"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
@@ -2122,6 +2134,12 @@ function showResult() {
   G.shown = true;
   el.stars.innerHTML = STAR + STAR + STAR;
   el.newBest.classList.remove('show');
+  /* 告诉玩家星级是怎么来的，没拿到三星时指出差在哪 */
+  const need = Math.ceil(STAR_COIN_RATE * TOTAL_COINS.n);
+  el.rHint.textContent = G.stars === 3
+    ? '完美冲线：全程不碰撞，金币收集了 ' + Math.round(coinRate() * 100) + '%'
+    : G.hits > 0 ? '三星条件：全程不碰撞，且金币收集不低于 ' + Math.round(STAR_COIN_RATE * 100) + '%（这次碰撞了 ' + G.hits + ' 次）'
+    : '全程没碰撞，但金币还差 ' + (need - G.coins) + ' 枚（需收集 ' + need + ' / ' + TOTAL_COINS.n + ' 枚）才是三星';
   const rec = loadBest(); let isBest = false;
   if (!G.practice) { isBest = !rec || G.score > rec.score; if (isBest) saveBest({ score: G.score, time: G.time, stars: G.stars, coins: G.coins }); }
   countUp(el.rTime, G.time, 700, v => v.toFixed(1) + '<small>s</small>');

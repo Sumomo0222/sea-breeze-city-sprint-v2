@@ -2,7 +2,7 @@
 /* ---------------------------- 21. 界面 ---------------------------- */
 const $ = id => document.getElementById(id);
 const el = {};
-'hud,hearts,progFill,progCat,distNow,practiceTag,coins,coinbox,time,speed,btnMute,btnPause,banner,bcard,bNum,bName,bEn,countdown,title,btnStart,best,result,stars,newBest,rTime,rCoins,rHits,rScore,rBest,btnAgain,btnShare,over,oDist,oDist2,oCoins,oTime,btnRetry,btnHome,pause,btnResume,btnRestart,btnSound,btnHome2,toast,touch,btnLeft,btnJump,btnRight'
+'hud,hearts,progFill,progCat,distNow,practiceTag,coins,coinbox,time,speed,btnMute,btnPause,banner,bcard,bNum,bName,bEn,countdown,title,btnStart,best,result,stars,rHint,newBest,rTime,rCoins,rHits,rScore,rBest,btnAgain,btnShare,over,oDist,oDist2,oCoins,oTime,btnRetry,btnHome,pause,btnResume,btnRestart,btnSound,btnHome2,toast,touch,btnLeft,btnJump,btnRight'
   .split(',').forEach(id => { el[id] = $(id); });
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21.2C7.6 18.1 2.4 13.9 2.4 9.3 2.4 6.2 4.8 4 7.5 4c1.8 0 3.4.9 4.5 2.4C13.1 4.9 14.7 4 16.5 4c2.7 0 5.1 2.2 5.1 5.3 0 4.6-5.2 8.8-9.6 11.9z"/></svg>';
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
@@ -114,6 +114,12 @@ function showResult() {
   G.shown = true;
   el.stars.innerHTML = STAR + STAR + STAR;
   el.newBest.classList.remove('show');
+  /* 告诉玩家星级是怎么来的，没拿到三星时指出差在哪 */
+  const need = Math.ceil(STAR_COIN_RATE * TOTAL_COINS.n);
+  el.rHint.textContent = G.stars === 3
+    ? '完美冲线：全程不碰撞，金币收集了 ' + Math.round(coinRate() * 100) + '%'
+    : G.hits > 0 ? '三星条件：全程不碰撞，且金币收集不低于 ' + Math.round(STAR_COIN_RATE * 100) + '%（这次碰撞了 ' + G.hits + ' 次）'
+    : '全程没碰撞，但金币还差 ' + (need - G.coins) + ' 枚（需收集 ' + need + ' / ' + TOTAL_COINS.n + ' 枚）才是三星';
   const rec = loadBest(); let isBest = false;
   if (!G.practice) { isBest = !rec || G.score > rec.score; if (isBest) saveBest({ score: G.score, time: G.time, stars: G.stars, coins: G.coins }); }
   countUp(el.rTime, G.time, 700, v => v.toFixed(1) + '<small>s</small>');

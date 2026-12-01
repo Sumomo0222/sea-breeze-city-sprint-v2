@@ -154,10 +154,13 @@ function collide(cz) {
     } else if (!it.passed && cz > it.z + it.d + 0.3) it.passed = true;
   }
 }
+const STAR_COIN_RATE = 0.6;
+const coinRate = () => (TOTAL_COINS.n ? G.coins / TOTAL_COINS.n : 1);
 function finish() {
   G.state = 'finish'; G.ft = 0; G.shown = false;
   G.bonus = 500 + Math.max(0, Math.round((70 - G.time) * 15)); G.score += G.bonus;
-  G.stars = G.hits === 0 ? 3 : G.hits === 1 ? 2 : 1;
+  /* 星级：完赛一星；碰撞不超过 1 次两星；全程不碰撞且金币收集率达到 STAR_COIN_RATE 才是三星 */
+  G.stars = G.hits === 0 && coinRate() >= STAR_COIN_RATE ? 3 : G.hits <= 1 ? 2 : 1;
   Music.stop(); SFX.finish(); confetti();
 }
 function earUpdate(dt) {

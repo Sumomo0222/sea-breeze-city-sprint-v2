@@ -157,6 +157,7 @@ const OB = {
   neonvan: { w: 1.9, d: 4.8, h: 2.0 },
   black: { w: 1.84, d: 4.5, h: 1.42 },
 };
+const COIN_TOTAL = 200;                 // 全程金币总数（固定）
 const TOTAL_COINS = { n: 0 };
 
 /* ---------------------------- 6. 关卡生成（固定种子，每次赛道相同） ---------------------------- */
@@ -214,6 +215,12 @@ function genCourse() {
     }
     z += lerp(27, 16.5, smooth(0.05, 0.9, p)) * rr(0.92, 1.18) + adv;
   }
+  /* 金币总数固定为 COIN_TOTAL：多了先删最靠前的迎宾金币，少了在第一个障碍前补一排 */
+  let nc = ITEMS.reduce((n, o) => n + (o.kind === 'coin' ? 1 : 0), 0);
+  if (nc > COIN_TOTAL) {
+    const extra = ITEMS.filter(o => o.kind === 'coin').sort((a, b) => a.z - b.z).slice(0, nc - COIN_TOTAL);
+    for (const o of extra) { ITEMS.splice(ITEMS.indexOf(o), 1); const arr = segAt(o.z).items; arr.splice(arr.indexOf(o), 1); }
+  } else for (let k = 0; k < COIN_TOTAL - nc; k++) coin(1, 27 + k * 2.1);
   ITEMS.sort((a, b) => a.z - b.z);
   TOTAL_COINS.n = ITEMS.reduce((n, o) => n + (o.kind === 'coin' ? 1 : 0), 0);
 }
