@@ -4,9 +4,11 @@
 
 **在线访问**
 
-<https://sumomo0222.github.io/sea-breeze-city-sprint/>
+<https://sea-breeze-city-sprint-5gj1.zai.site/>
 
-（发布仓库是 `Sumomo0222/sea-breeze-city-sprint`。内容相同的 `sea-breeze-city-sprint-v2` 仓库暂时保留，它的 Pages 地址也能打开。）
+（发布在 ZCode Sites，站点名「海风城市冲刺」。同一份 `index.html` 也发布在 GitHub Pages：<https://sumomo0222.github.io/sea-breeze-city-sprint-v2/>。）
+
+重新发布到 ZCode Sites：在此目录执行 `sh build.sh`，把 `index.html` 复制到 `.zcode-site/stage/dist/`，然后运行 `zcode-site deploy .zcode-site/stage`。
 
 页面由 GitHub Pages 发布，经 GitHub 的 CDN 分发。曾经可用的 jsDelivr 镜像 `cdn.jsdelivr.net/gh/.../index.html` 现在会对 `.html` 文件返回 301 并跳到 GitHub 原始文件的纯文本地址，浏览器打开只会看到源码，所以这里不再列出。
 
