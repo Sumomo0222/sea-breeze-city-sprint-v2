@@ -4,7 +4,9 @@
 
 **在线访问**
 
-<https://sumomo0222.github.io/sea-breeze-city-sprint-v2/>
+<https://sumomo0222.github.io/sea-breeze-city-sprint/>
+
+（发布仓库是 `Sumomo0222/sea-breeze-city-sprint`。内容相同的 `sea-breeze-city-sprint-v2` 仓库暂时保留，它的 Pages 地址也能打开。）
 
 页面由 GitHub Pages 发布，经 GitHub 的 CDN 分发。曾经可用的 jsDelivr 镜像 `cdn.jsdelivr.net/gh/.../index.html` 现在会对 `.html` 文件返回 301 并跳到 GitHub 原始文件的纯文本地址，浏览器打开只会看到源码，所以这里不再列出。
 
