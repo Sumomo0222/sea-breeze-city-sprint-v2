@@ -136,6 +136,8 @@ h2.fail{color:var(--coral)}
 .newbest.show{display:block}
 @keyframes bestIn{from{transform:scale(0) rotate(-16deg);opacity:0}to{transform:none;opacity:1}}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+/* 失败面板只有 3 项，按 3 列铺满，整排才会居中 */
+#over .stats{grid-template-columns:repeat(3,1fr)}
 .stats div{background:var(--cream2);border:2.5px solid var(--ink);border-radius:18px;padding:11px 4px 9px}
 .stats dt{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.08em}
 .stats dd{margin:4px 0 0;font-family:var(--disp);font-size:26px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -177,6 +179,8 @@ h2.fail{color:var(--coral)}
   .box{font-size:17px;padding:5px 11px}
   #hearts svg{width:18px;height:18px}
   .stats dd{font-size:22px}
+  /* 竖屏下冲线结算的 4 格排成两行，免得挤成一条 */
+  #result .stats{grid-template-columns:repeat(2,1fr)}
 }
 @media (min-aspect-ratio: 11/10){
   #title{justify-content:flex-start;padding-left:clamp(18px,6vw,110px)}
